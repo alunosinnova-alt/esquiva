@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>Jogo do Quadrado Turbinado 🚀</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      overflow: hidden;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    #game {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #0f0f1e 100%);
+      overflow: hidden;
+    }
+    
+    /* Estrelas de fundo */
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 3s infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+    
+    #player {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #00ff88, #00cc66);
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 8px;
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.6),
+                  0 0 40px rgba(0, 255, 136, 0.3);
+      transition: transform 0.1s ease;
+      border: 2px solid #00ffaa;
+    }
+    
+    #player::before {
+      content: '🎮';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 24px;
+    }
+    
+    .coin {
+      width: 35px;
+      height: 35px;
+      position: absolute;
+      top: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      animation: spin 2s linear infinite;
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+      border: 3px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    @keyframes spin {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(360deg); }
+    }
+    
+    .coin.red {
+      background: linear-gradient(135deg, #ff4444, #cc0000);
+      box-shadow: 0 0 20px rgba(255, 68, 68, 0.6);
+    }
+    .coin.green {
+      background: linear-gradient(135deg, #44ff44, #00cc00);
+      box-shadow: 0 0 20px rgba(68, 255, 68, 0.6);
+    }
+    .coin.purple {
+      background: linear-gradient(135deg, #ff44ff, #cc00cc);
+      box-shadow: 0 0 20px rgba(255, 68, 255, 0.6);
+    }
+    .coin.gold {
+      background: linear-gradient(135deg, #ffd700, #ffaa00);
+      box-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
+      animation: spin 1s linear infinite, pulse 0.5s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1) rotateY(0deg); }
+      50% { transform: scale(1.2) rotateY(180deg); }
+    }
+    
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 10;
+    }
+    
+    #stats {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 15px 20px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    #score {
+      font-size: 32px;
+      font-weight: bold;
+      text-shadow: 0 0 10px rgba(0, 255, 136, 0.8);
+      margin-bottom: 5px;
+      background: linear-gradient(90deg, #00ff88, #00ffff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    #level {
+      font-size: 16px;
+      opacity: 0.8;
+      margin-top: 5px;
+    }
+    
+    #multiplier {
+      font-size: 18px;
+      color: #ffd700;
+      font-weight: bold;
+      margin-top: 5px;
+      text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+    }
+    
+    #loja {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 20px;
+      border-radius: 15px;
+      font-size: 14px;
+      width: 280px;
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    
+    #loja h3 {
+      margin-bottom: 15px;
+      font-size: 20px;
+      text-align: center;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    #loja button {
+      display: block;
+      margin-bottom: 10px;
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      transition: all 0.3s;
+      font-weight: bold;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    #loja button:disabled {
+      background: linear-gradient(135deg, #555 0%, #333 100%);
+      cursor: not-allowed;
+      opacity: 0.5;
+      box-shadow: none;
+    }
+    
+    #loja button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+    
+    #loja p {
+      margin: 10px 0;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    
+    .upgrade-description {
+      font-size: 11px;
+      opacity: 0.7;
+      margin-top: 5px;
+    }
+    
+    /* Partículas de coleta */
+    .particle {
+      position: absolute;
+      pointer-events: none;
+      font-size: 20px;
+      font-weight: bold;
+      animation: floatUp 1s ease-out forwards;
+      text-shadow: 0 0 10px currentColor;
+    }
+    
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-100px);
+      }
+    }
+    
+    /* Combo */
+    #combo {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 48px;
+      font-weight: bold;
+      color: #ffd700;
+      text-shadow: 0 0 20px #ffd700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    
+    /* Barra de progresso */
+    #progressBar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: rgba(0, 0, 0, 0.5);
+    }
+    
+    #progressFill {
+      height: 100%;
+      background: linear-gradient(90deg, #00ff88, #00ffff);
+      width: 0%;
+      transition: width 0.3s;
+      box-shadow: 0 0 10px rgba(0, 255, 136, 0.8);
+    }
+    
+    /* Power-ups ativos */
+    #powerups {
+      position: absolute;
+      top: 120px;
+      left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .powerup-active {
+      background: rgba(255, 215, 0, 0.2);
+      padding: 8px 15px;
+      border-radius: 8px;
+      border: 2px solid #ffd700;
+      font-size: 14px;
+      animation: powerupGlow 1s infinite;
+    }
+    
+    @keyframes powerupGlow {
+      0%, 100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+      50% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.8); }
+    }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <div id="hud">
+      <div id="stats">
+        <div id="score">R$ 100</div>
+        <div id="level">Nível: 1</div>
+        <div id="multiplier">Multiplicador: x1.0</div>
+      </div>
+      
+      <div id="loja">
+        <h3>🏪 Loja de Upgrades</h3>
+        
+        <button id="btnComida" onclick="comprarComida()">
+          🍔 Vender Comida (R$5)
+          <div class="upgrade-description">Retorna R$10 em 15s</div>
+        </button>
+        
+        <button id="btnInvestimento" onclick="comprarInvestimento()">
+          💰 Investimento (R$50)
+          <div class="upgrade-description">Renda passiva contínua</div>
+        </button>
+        <p id="nivelInvestimento">📊 Nível: 0/3</p>
+        
+        <button id="btnVelocidade" onclick="comprarVelocidade()">
+          ⚡ Velocidade (R$30)
+          <div class="upgrade-description">Movimento mais rápido</div>
+        </button>
+        <p id="nivelVelocidade">🏃 Nível: 0/5</p>
+        
+        <button id="btnIma" onclick="comprarIma()">
+          🧲 Ímã de Moedas (R$75)
+          <div class="upgrade-description">Atrai moedas próximas</div>
+        </button>
+        <p id="nivelIma">📍 Nível: 0/3</p>
+        
+        <button id="btnMultiplicador" onclick="comprarMultiplicador()">
+          ✨ Multiplicador (R$100)
+          <div class="upgrade-description">Aumenta ganhos em 20%</div>
+        </button>
+        <p id="nivelMultiplicador">⭐ Nível: 0/10</p>
+        
+        <button id="btnTamanho" onclick="comprarTamanho()">
+          📏 Tamanho do Jogador (R$40)
+          <div class="upgrade-description">Maior área de coleta</div>
+        </button>
+        <p id="nivelTamanho">📦 Nível: 0/5</p>
+      </div>
+    </div>
+    
+    <div id="powerups"></div>
+    <div id="combo"></div>
+    <div id="player"></div>
+    
+    <div id="progressBar">
+      <div id="progressFill"></div>
+    </div>
+  </div>
+
+  <script>
+    const player = document.getElementById("player");
+    const game = document.getElementById("game");
+    const scoreEl = document.getElementById("score");
+    const levelEl = document.getElementById("level");
+    const multiplierEl = document.getElementById("multiplier");
+    const comboEl = document.getElementById("combo");
+    const progressFill = document.getElementById("progressFill");
+
+    let dinheiro = 100;
+    let playerX = window.innerWidth / 2;
+    let nivelInvestimento = 0;
+    let nivelVelocidade = 0;
+    let nivelIma = 0;
+    let nivelMultiplicador = 0;
+    let nivelTamanho = 0;
+    let nivel = 1;
+    let experiencia = 0;
+    let expParaProximoNivel = 100;
+    let velocidadeBase = 30;
+    let multiplicador = 1.0;
+    let combo = 0;
+    let comboTimer = null;
+    let intervaloInvestimento = null;
+    
+    // Criar estrelas de fundo
+    for (let i = 0; i < 50; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.width = Math.random() * 3 + 'px';
+      star.style.height = star.style.width;
+      star.style.animationDelay = Math.random() * 3 + 's';
+      game.appendChild(star);
+    }
+
+    function atualizarInterface() {
+      scoreEl.textContent = `R$ ${dinheiro}`;
+      levelEl.textContent = `Nível: ${nivel}`;
+      multiplierEl.textContent = `Multiplicador: x${multiplicador.toFixed(1)}`;
+      progressFill.style.width = `${(experiencia / expParaProximoNivel) * 100}%`;
+      
+      document.getElementById('btnComida').disabled = dinheiro < 5;
+      document.getElementById('btnInvestimento').disabled = dinheiro < 50 || nivelInvestimento >= 3;
+      document.getElementById('btnVelocidade').disabled = dinheiro < 30 || nivelVelocidade >= 5;
+      document.getElementById('btnIma').disabled = dinheiro < 75 || nivelIma >= 3;
+      document.getElementById('btnMultiplicador').disabled = dinheiro < 100 || nivelMultiplicador >= 10;
+      document.getElementById('btnTamanho').disabled = dinheiro < 40 || nivelTamanho >= 5;
+      
+      document.getElementById('nivelInvestimento').textContent = `📊 Nível: ${nivelInvestimento}/3`;
+      document.getElementById('nivelVelocidade').textContent = `🏃 Nível: ${nivelVelocidade}/5`;
+      document.getElementById('nivelIma').textContent = `📍 Nível: ${nivelIma}/3`;
+      document.getElementById('nivelMultiplicador').textContent = `⭐ Nível: ${nivelMultiplicador}/10`;
+      document.getElementById('nivelTamanho').textContent = `📦 Nível: ${nivelTamanho}/5`;
+    }
+
+    function ganharExperiencia(valor) {
+      experiencia += valor;
+      if (experiencia >= expParaProximoNivel) {
+        nivel++;
+        experiencia = 0;
+        expParaProximoNivel = Math.floor(expParaProximoNivel * 1.5);
+        mostrarNotificacao('🎉 LEVEL UP! 🎉', '#ffd700');
+      }
+      atualizarInterface();
+    }
+
+    function mostrarNotificacao(texto, cor) {
+      comboEl.textContent = texto;
+      comboEl.style.color = cor;
+      comboEl.style.opacity = '1';
+      setTimeout(() => {
+        comboEl.style.opacity = '0';
+      }, 2000);
+    }
+
+    function aumentarCombo() {
+      combo++;
+      if (combo >= 5) {
+        mostrarNotificacao(`COMBO x${combo}! 🔥`, '#ff4444');
+      }
+      
+      clearTimeout(comboTimer);
+      comboTimer = setTimeout(() => {
+        combo = 0;
+      }, 3000);
+    }
+
+    function criarParticula(x, y, valor, cor) {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.textContent = valor > 0 ? `+R$${valor}` : `${valor}`;
+      particle.style.left = x + 'px';
+      particle.style.top = y + 'px';
+      particle.style.color = cor;
+      game.appendChild(particle);
+      
+      setTimeout(() => particle.remove(), 1000);
+    }
+
+    let keysPressed = {};
+    document.addEventListener("keydown", (e) => {
+      keysPressed[e.key] = true;
+    });
+    
+    document.addEventListener("keyup", (e) => {
+      keysPressed[e.key] = false;
+    });
+    
+    function moverJogador() {
+      let velocidade = velocidadeBase + (nivelVelocidade * 10);
+      
+      if (keysPressed['ArrowLeft']) {
+        playerX -= velocidade;
+      }
+      if (keysPressed['ArrowRight']) {
+        playerX += velocidade;
+      }
+      
+      playerX = Math.max(0, Math.min(playerX, window.innerWidth - player.offsetWidth));
+      player.style.left = `${playerX}px`;
+      
+      requestAnimationFrame(moverJogador);
+    }
+    moverJogador();
+
+    function criarMoeda(cor, valorBase, emoji) {
+      const coin = document.createElement("div");
+      coin.classList.add("coin", cor);
+      coin.textContent = emoji;
+      coin.style.left = Math.random() * (window.innerWidth - 35) + "px";
+      game.appendChild(coin);
+
+      let coinY = 0;
+      const interval = setInterval(() => {
+        coinY += 4;
+        coin.style.top = coinY + "px";
+
+        // Efeito ímã
+        if (nivelIma > 0) {
+          const coinRect = coin.getBoundingClientRect();
+          const playerRect = player.getBoundingClientRect();
+          const distancia = Math.sqrt(
+            Math.pow(coinRect.left - playerRect.left, 2) + 
+            Math.pow(coinRect.top - playerRect.top, 2)
+          );
+          const alcanceIma = 100 + (nivelIma * 50);
+          
+          if (distancia < alcanceIma) {
+            const dx = playerRect.left - coinRect.left;
+            coin.style.left = (parseFloat(coin.style.left) + dx * 0.05) + 'px';
+          }
+        }
+
+        const playerRect = player.getBoundingClientRect();
+        const coinRect = coin.getBoundingClientRect();
+
+        if (
+          coinRect.bottom >= playerRect.top &&
+          coinRect.left < playerRect.right &&
+          coinRect.right > playerRect.left
+        ) {
+          let valor = Math.round(valorBase * multiplicador);
+          if (combo >= 5) valor = Math.round(valor * 1.5);
+          
+          dinheiro += valor;
+          if (dinheiro < 0) dinheiro = 0;
+          
+          aumentarCombo();
+          ganharExperiencia(Math.abs(valorBase));
+          criarParticula(coinRect.left, coinRect.top, valor, valor > 0 ? '#00ff88' : '#ff4444');
+          
+          atualizarInterface();
+          coin.remove();
+          clearInterval(interval);
+        }
+
+        if (coinY > window.innerHeight) {
+          coin.remove();
+          clearInterval(interval);
+        }
+      }, 20);
+    }
+
+    function criarMoedaRouxa() {
+      const coin = document.createElement("div");
+      coin.classList.add("coin", "purple");
+      coin.textContent = '❓';
+      coin.style.left = Math.random() * (window.innerWidth - 35) + "px";
+      game.appendChild(coin);
+
+      let coinY = 0;
+      const interval = setInterval(() => {
+        coinY += 4;
+        coin.style.top = coinY + "px";
+
+        if (nivelIma > 0) {
+          const coinRect = coin.getBoundingClientRect();
+          const playerRect = player.getBoundingClientRect();
+          const distancia = Math.sqrt(
+            Math.pow(coinRect.left - playerRect.left, 2) + 
+            Math.pow(coinRect.top - playerRect.top, 2)
+          );
+          const alcanceIma = 100 + (nivelIma * 50);
+          
+          if (distancia < alcanceIma) {
+            const dx = playerRect.left - coinRect.left;
+            coin.style.left = (parseFloat(coin.style.left) + dx * 0.05) + 'px';
+          }
+        }
+
+        const playerRect = player.getBoundingClientRect();
+        const coinRect = coin.getBoundingClientRect();
+
+        if (
+          coinRect.bottom >= playerRect.top &&
+          coinRect.left < playerRect.right &&
+          coinRect.right > playerRect.left
+        ) {
+          let valor = Math.random() < 0.5 ? 15 : -15;
+          valor = Math.round(valor * multiplicador);
+          
+          dinheiro += valor;
+          if (dinheiro < 0) dinheiro = 0;
+          
+          aumentarCombo();
+          ganharExperiencia(15);
+          criarParticula(coinRect.left, coinRect.top, valor, valor > 0 ? '#ff00ff' : '#ff4444');
+          
+          atualizarInterface();
+          coin.remove();
+          clearInterval(interval);
+        }
+
+        if (coinY > window.innerHeight) {
+          coin.remove();
+          clearInterval(interval);
+        }
+      }, 20);
+    }
+
+    function comprarComida() {
+      if (dinheiro >= 5) {
+        dinheiro -= 5;
+        atualizarInterface();
+        setTimeout(() => {
+          dinheiro += Math.round(10 * multiplicador);
+          criarParticula(playerX, window.innerHeight - 100, Math.round(10 * multiplicador), '#00ff88');
+          atualizarInterface();
+        }, 15000);
+      }
+    }
+
+    function comprarInvestimento() {
+      if (nivelInvestimento >= 3 || dinheiro < 50) return;
+
+      dinheiro -= 50;
+      nivelInvestimento++;
+      atualizarInterface();
+
+      if (intervaloInvestimento) clearInterval(intervaloInvestimento);
+
+      let valor = 0;
+      let tempo = 7000;
+
+      if (nivelInvestimento === 1) valor = 2;
+      if (nivelInvestimento === 2) valor = 3;
+      if (nivelInvestimento === 3) {
+        valor = 4;
+        tempo = 5000;
+      }
+
+      intervaloInvestimento = setInterval(() => {
+        dinheiro += Math.round(valor * multiplicador);
+        atualizarInterface();
+      }, tempo);
+    }
+
+    function comprarVelocidade() {
+      if (nivelVelocidade >= 5 || dinheiro < 30) return;
+      dinheiro -= 30;
+      nivelVelocidade++;
+      atualizarInterface();
+    }
+
+    function comprarIma() {
+      if (nivelIma >= 3 || dinheiro < 75) return;
+      dinheiro -= 75;
+      nivelIma++;
+      atualizarInterface();
+    }
+
+    function comprarMultiplicador() {
+      if (nivelMultiplicador >= 10 || dinheiro < 100) return;
+      dinheiro -= 100;
+      nivelMultiplicador++;
+      multiplicador = 1.0 + (nivelMultiplicador * 0.2);
+      atualizarInterface();
+    }
+
+    function comprarTamanho() {
+      if (nivelTamanho >= 5 || dinheiro < 40) return;
+      dinheiro -= 40;
+      nivelTamanho++;
+      const novoTamanho = 50 + (nivelTamanho * 10);
+      player.style.width = novoTamanho + 'px';
+      player.style.height = novoTamanho + 'px';
+      atualizarInterface();
+    }
+
+    // Moedas douradas raras
+    function criarMoedaDourada() {
+      criarMoeda("gold", 50, "💎");
+    }
+
+    atualizarInterface();
+    setInterval(() => criarMoeda("red", -10, "💀"), 1000);
+    setInterval(() => criarMoeda("green", 5, "💰"), 3000);
+    setInterval(criarMoedaRouxa, 5000);
+    setInterval(criarMoedaDourada, 15000); // Moeda dourada rara
+  </script>
+</body>
+</html>
